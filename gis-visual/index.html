@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>豆瓣电影GIS可视化（高德地图在线版）</title>
+    <!-- 高德地图JS API -->
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=	d8ae69c42820eb3abfdbbaa6a51601a1"></script>
+    <!-- 高德UI组件 -->
+    <script type="text/javascript" src="https://webapi.amap.com/ui/1.1/main.js"></script>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            font-family: "Microsoft Yahei";
+        }
+        #mapContainer {
+            height: 100%;
+            width: 100%;
+        }
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        .info-panel h2 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            color: #333;
+        }
+        .info-panel p {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255,255,255,0.9);
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 200;
+        }
+    </style>
+</head>
+<body>
+    <div class="info-panel">
+        <h2>豆瓣Top250电影GIS可视化</h2>
+        <p>气泡大小：电影数量 | 气泡颜色：平均评分</p>
+    </div>
+    <div class="loading" id="loading">正在加载数据，请稍候...</div>
+    <div id="mapContainer"></div>
+
+    <script type="text/javascript">
+        // 1. 初始化高德地图
+        var map = new AMap.Map('mapContainer', {
+            zoom: 2,
+            center: [100, 30],
+            mapStyle: 'amap://styles/light',
+            resizeEnable: true
+        });
+
+        // 2. 加载JSON数据
+        fetch('movie_gis_data.json')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('数据文件加载失败: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(rawData => {
+                // 隐藏加载提示
+                document.getElementById('loading').style.display = 'none';
+
+                // 转换数据格式
+                var movieData = rawData.map(item => ({
+                    name: item.attributes.country,
+                    count: item.attributes.movie_count,
+                    rating: item.attributes.avg_rating,
+                    lng: item.geometry.x,
+                    lat: item.geometry.y
+                }));
+
+                console.log("加载到数据：", movieData);
+
+                // 3. 直接渲染气泡（无需等待map.complete，提升兼容性）
+                movieData.forEach(function(item) {
+                    // 计算气泡大小（放大系数，确保小数量也能清晰显示）
+                    var radius = item.count * 3 + 10;
+                    // 根据评分获取颜色
+                    var fillColor = getColorByRating(item.rating);
+
+                    // 创建圆形气泡
+                    var circleMarker = new AMap.CircleMarker({
+                        center: new AMap.LngLat(item.lng, item.lat),
+                        radius: radius,
+                        strokeColor: '#ffffff',
+                        strokeWeight: 1,
+                        fillColor: fillColor,
+                        fillOpacity: 0.8,
+                        zIndex: 10
+                    });
+
+                    // 4. 绑定点击弹窗事件
+                    circleMarker.on('click', function() {
+                        var content = `
+                            <div style="padding:10px;">
+                                <h3 style="margin:0 0 5px 0;font-size:16px;">${item.name}</h3>
+                                <p style="margin:0;font-size:14px;">电影数量：${item.count} 部</p>
+                                <p style="margin:0;font-size:14px;">平均评分：${item.rating}</p>
+                            </div>
+                        `;
+                        var infoWindow = new AMap.InfoWindow({
+                            content: content,
+                            offset: new AMap.Pixel(0, -radius)
+                        });
+                        infoWindow.open(map, circleMarker.getCenter());
+                    });
+
+                    // 鼠标悬浮高亮
+                    circleMarker.on('mouseover', function() {
+                        this.setStrokeWeight(3);
+                        this.setFillOpacity(0.9);
+                    });
+                    circleMarker.on('mouseout', function() {
+                        this.setStrokeWeight(1);
+                        this.setFillOpacity(0.8);
+                    });
+
+                    // 添加到地图
+                    map.add(circleMarker);
+                });
+            })
+            .catch(error => {
+                console.error('加载数据出错:', error);
+                document.getElementById('loading').innerHTML = `加载失败：${error.message}<br>请检查JSON文件是否存在`;
+            });
+
+        // 辅助函数：评分转颜色（适配9.2-9.4评分范围）
+        function getColorByRating(rating) {
+            if (rating >= 9.4) return '#D32F2F';    // 深红（最高分）
+            if (rating >= 9.39) return '#F44336';  // 红色
+            if (rating >= 9.38) return '#FF5722';  // 橙红
+            if (rating >= 9.35) return '#FF9800';  // 橙色
+            if (rating >= 9.3) return '#FFC107';   // 琥珀色
+            if (rating >= 9.2) return '#FFEB3B';   // 黄色
+            return '#8BC34A';                      // 绿色
+        }
+    </script>
+</body>
+</html>

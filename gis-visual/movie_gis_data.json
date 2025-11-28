@@ -1,0 +1,112 @@
+[
+    {
+        "attributes": {
+            "country": "美国",
+            "movie_count": 15,
+            "avg_rating": 9.39
+        },
+        "geometry": {
+            "x": -95.7129,
+            "y": 37.0902
+        }
+    },
+    {
+        "attributes": {
+            "country": "中国",
+            "movie_count": 5,
+            "avg_rating": 9.38
+        },
+        "geometry": {
+            "x": 104.1954,
+            "y": 35.8617
+        }
+    },
+    {
+        "attributes": {
+            "country": "英国",
+            "movie_count": 3,
+            "avg_rating": 9.4
+        },
+        "geometry": {
+            "x": -3.436,
+            "y": 55.3781
+        }
+    },
+    {
+        "attributes": {
+            "country": "法国",
+            "movie_count": 3,
+            "avg_rating": 9.33
+        },
+        "geometry": {
+            "x": 2.2137,
+            "y": 46.2276
+        }
+    },
+    {
+        "attributes": {
+            "country": "意大利",
+            "movie_count": 2,
+            "avg_rating": 9.4
+        },
+        "geometry": {
+            "x": 12.5674,
+            "y": 41.8719
+        }
+    },
+    {
+        "attributes": {
+            "country": "日本",
+            "movie_count": 1,
+            "avg_rating": 9.4
+        },
+        "geometry": {
+            "x": 138.2529,
+            "y": 36.2048
+        }
+    },
+    {
+        "attributes": {
+            "country": "加拿大",
+            "movie_count": 1,
+            "avg_rating": 9.4
+        },
+        "geometry": {
+            "x": -106.3468,
+            "y": 56.1304
+        }
+    },
+    {
+        "attributes": {
+            "country": "印度",
+            "movie_count": 1,
+            "avg_rating": 9.2
+        },
+        "geometry": {
+            "x": 78.9629,
+            "y": 20.5937
+        }
+    },
+    {
+        "attributes": {
+            "country": "德国",
+            "movie_count": 1,
+            "avg_rating": 9.3
+        },
+        "geometry": {
+            "x": 10.4515,
+            "y": 51.1657
+        }
+    },
+    {
+        "attributes": {
+            "country": "韩国",
+            "movie_count": 1,
+            "avg_rating": 9.3
+        },
+        "geometry": {
+            "x": 127.7669,
+            "y": 35.9078
+        }
+    }
+]

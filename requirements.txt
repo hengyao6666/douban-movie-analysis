@@ -1,0 +1,7 @@
+requests>=2.31.0          # 发送HTTP请求（爬虫核心）
+BeautifulSoup4>=4.12.2    # 解析HTML页面
+lxml>=4.9.3               # HTML解析器（配合BeautifulSoup）
+pandas>=2.1.4             # 数据处理（可视化前的数据清洗）
+numpy>=1.26.2             # 数值计算（可视化依赖）
+matplotlib>=3.8.2         # 常规可视化（柱状图/雷达图）
+fake-useragent>=1.4.0     # 生成随机User-Agent（反爬）
